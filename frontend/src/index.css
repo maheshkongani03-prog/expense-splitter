@@ -169,3 +169,5 @@ main { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
 @media (max-width: 420px) {
   .form-row { flex-direction: column; }
 }
+.actions { display: flex; gap: 16px; margin-top: 6px; }
+.link.danger { color: var(--red); }

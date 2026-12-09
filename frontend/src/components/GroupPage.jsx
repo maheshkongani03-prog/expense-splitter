@@ -9,6 +9,7 @@ export default function GroupPage({ code }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -38,7 +39,19 @@ export default function GroupPage({ code }) {
       setError("Could not copy. Select the code and copy it manually.");
     }
   }
-
+async function deleteExpense(expense) {
+  if (!window.confirm('Delete "' + expense.description + '"?')) return;
+  try {
+    await api(
+      "/api/groups/" + encodeURIComponent(code) + "/expenses/" + expense.id,
+      { method: "DELETE" }
+    );
+    if (editing && editing.id === expense.id) setEditing(null);
+    load();
+  } catch (err) {
+    setError(err.message);
+  }
+}
   const back = (
     <button className="link" onClick={() => { location.hash = ""; }}>
       &larr; All groups
@@ -76,8 +89,19 @@ export default function GroupPage({ code }) {
 
       <Balances settlement={settlement} byId={byId} />
       <Members group={group} onChanged={load} />
-      <ExpenseForm group={group} onAdded={load} />
-      <ExpenseList expenses={expenses} byId={byId} />
+      <ExpenseForm
+        key={editing ? editing.id : "new"}
+        group={group}
+        editing={editing}
+        onDone={() => { setEditing(null); load(); }}
+        onCancel={() => setEditing(null)}
+        />
+      <ExpenseList
+        expenses={expenses}
+        byId={byId}
+        onEdit={setEditing}
+        onDelete={deleteExpense}
+        />
     </section>
   );
 }
